@@ -1,0 +1,6 @@
+outs:
+- md5: 0726710849aafb40b523bc2ec30e40a4.dir
+  size: 673802
+  nfiles: 22
+  hash: md5
+  path: heart+disease
