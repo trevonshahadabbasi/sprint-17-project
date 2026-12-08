@@ -1,0 +1,9 @@
+data:
+    test_size: 0.2
+    random_state: 6667
+model:
+    type: LogisticRegression
+    params:
+        max_iter: 100
+        C: 5
+        solver: lbfgs
