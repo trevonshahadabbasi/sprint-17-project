@@ -29,22 +29,14 @@ def load_data(file_path):
 def check_df_info(df):
     print("DataFrame Info:")
     print(df.info())
-    print("\nDataFrame Description:")
-    print(df.describe())
     print("\nMissing Values:")
     print(df.isnull().sum())
     print("\nDataFrame Shape:")
     print(df.shape)
     print('\nDataframe Columns:')
     print(df.columns)
-    print('\nDataframe Head:')
-    print(df.head())
-    print('\nDataframe Tail:')
-    print(df.tail())
     print('\nDataframe Sample:')
     print(df.sample(5)) 
-    print('\nDataframe length:')
-    print(len(df))
     return 0
 
 def load_all_data(file_paths):

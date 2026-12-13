@@ -4,3 +4,5 @@ pycache/
 *.pyc
 .ipynb_checkpoints/
 dvc-storage/
+mlruns/
+mlflow.db
