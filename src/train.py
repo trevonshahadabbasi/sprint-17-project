@@ -1,5 +1,5 @@
 import yaml
-from preprocess_data import handle_missing_values
+from preprocess_data import handle_missing_values, encode_categorical_values, scale_features
 from load_data import load_all_data, file_path_names, check_df_info
 from sklearn.model_selection import train_test_split
 import pandas as pd
@@ -37,65 +37,24 @@ x_train, x_test, y_train, y_test = train_test_split(x,
                                                     test_size=config['data']['test_size'],
                                                     random_state=config['data']['random_state'])
 
-
-
-
-
-
-
-
-
-
-
 # encoding categorical values
 categorical_columns = ['sex', 'cp', 'fbs', 'restecg', 'exang', 'slope', 'thal']
 numerical_columns = ['age', 'trestbps', 'chol', 'thalach', 'oldpeak', 'ca']
 
-
-
-# instantiate the OneHotEncoder
-encoder = OneHotEncoder(sparse_output=False, handle_unknown='ignore')
-
-# fit on the training data
-encoder.fit(x_train[categorical_columns])
-
-# transform both training and test data
-x_train_encoded = encoder.transform(x_train[categorical_columns])
-x_test_encoded = encoder.transform(x_test[categorical_columns])
-
-# convert the encoded arrays back to dataframes
-x_train_encoded_df = pd.DataFrame(x_train_encoded, columns=encoder.get_feature_names_out(categorical_columns))
-x_test_encoded_df = pd.DataFrame(x_test_encoded, columns=encoder.get_feature_names_out(categorical_columns))
-
-# drop the original categorical columns from the training and test sets
-x_train = x_train.drop(columns=categorical_columns)
-x_test = x_test.drop(columns=categorical_columns)
-
-# reset the index of the training and test sets to avoid index misalignment
-x_train_reset = x_train.reset_index(drop=True)
-x_test_reset = x_test.reset_index(drop=True)
-
-# instantiate the StandardScaler
-scaler = StandardScaler()
-
-# fit on the training data and transform both training and test data
-x_train_reset = scaler.fit_transform(x_train_reset)
-x_test_reset = scaler.transform(x_test_reset)         
-
-x_train_reset = pd.DataFrame(x_train_reset, columns=numerical_columns)
-x_test_reset = pd.DataFrame(x_test_reset, columns=numerical_columns)
+x_train_scaled_df, x_test_scaled_df = scale_features(x_train, x_test, numerical_columns)
+x_train_encoded_df, x_test_encoded_df = encode_categorical_values(x_train, x_test, categorical_columns)
 
 # concatenate the encoded columns with the remaining features
-x_train = pd.concat([x_train_reset, x_train_encoded_df], axis=1)
-x_test = pd.concat([x_test_reset, x_test_encoded_df], axis=1)
+x_train_combined_df = pd.concat([x_train_scaled_df, x_train_encoded_df], axis=1)
+x_test_combined_df = pd.concat([x_test_scaled_df, x_test_encoded_df], axis=1)
 
 # training the model
 params = config['model']['params']
 model = LogisticRegression(**params)
-model.fit(x_train, y_train)
+model.fit(x_train_combined_df, y_train)
 
 # predicting on the test set
-y_pred = model.predict(x_test)
+y_pred = model.predict(x_test_combined_df)
 
 # evaluating the model
 accuracy = accuracy_score(y_test, y_pred)

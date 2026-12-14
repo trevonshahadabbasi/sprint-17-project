@@ -1,9 +1,14 @@
+from json import encoder
+
 from load_data import load_data, check_df_info, load_all_data, file_path_names
+from sklearn.preprocessing import StandardScaler, OneHotEncoder 
+import pandas as pd
 
 numerical_columns = ['trestbps', 'chol', 'thalach', 'oldpeak']
 categorical_columns = ['fbs', 'exang', 'slope', 'ca', 'thal', 'restecg']
 
 def handle_missing_values(df):
+    df = df.copy()  # Create a copy of the DataFrame to avoid modifying the original
     print("Handling missing values...")
     for num in numerical_columns:
         median_value = df[num].median()
@@ -14,6 +19,34 @@ def handle_missing_values(df):
         df[cat] = df[cat].fillna(mode_value)
         print(f"Filled missing values in '{cat}' with mode: {mode_value}")
     return df
+
+def encode_categorical_values(x_train, x_test, categorical_columns):  
+    x_train = x_train.copy()
+    x_test = x_test.copy()
+    encoder = OneHotEncoder(sparse_output = False, handle_unknown = 'ignore')
+    x_train_encoded = encoder.fit_transform(x_train[categorical_columns])
+    x_test_encoded = encoder.transform(x_test[categorical_columns])
+
+    # convert the encoded arrays back to dataframes
+    x_train_encoded_df = pd.DataFrame(x_train_encoded, columns=encoder.get_feature_names_out(categorical_columns))
+    x_test_encoded_df = pd.DataFrame(x_test_encoded, columns=encoder.get_feature_names_out(categorical_columns))
+
+    return x_train_encoded_df, x_test_encoded_df
+
+def scale_features(x_train, x_test, numerical_columns):
+    x_train = x_train.copy()
+    x_test = x_test.copy()
+    
+    scaler = StandardScaler()   
+    # fit on the training data and transform both training and test data
+    x_train = scaler.fit_transform(x_train[numerical_columns])
+    x_test = scaler.transform(x_test[numerical_columns])
+
+    # convert the scaled arrays back to dataframes
+    x_train = pd.DataFrame(x_train, columns=numerical_columns)
+    x_test = pd.DataFrame(x_test, columns=numerical_columns)
+
+    return x_train, x_test
 
 
 if __name__ == "__main__":
