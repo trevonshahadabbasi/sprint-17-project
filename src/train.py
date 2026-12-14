@@ -54,7 +54,7 @@ numerical_columns = ['age', 'trestbps', 'chol', 'thalach', 'oldpeak', 'ca']
 
 
 # instantiate the OneHotEncoder
-encoder = OneHotEncoder(sparse_output=False)
+encoder = OneHotEncoder(sparse_output=False, handle_unknown='ignore')
 
 # fit on the training data
 encoder.fit(x_train[categorical_columns])
@@ -109,14 +109,19 @@ with open("data/heart+disease.dvc", "r") as f:
     dvc_config = yaml.safe_load(f)
     md5_hash = dvc_config['outs'][0]['md5']
 
+# logging the config's data information also
+data = config['data']
+
 mlflow.set_experiment("heart_disease_prediction")
 
 with mlflow.start_run():
     mlflow.log_params(params)
+    mlflow.log_params(data)
     mlflow.log_param("data_version", md5_hash)
     mlflow.log_metric("accuracy", accuracy)
     mlflow.log_metric("precision", precision)
     mlflow.log_metric("recall", recall)
     mlflow.sklearn.log_model(model, "model")
 
+print("Test set class distribution:")
 print(y.value_counts())
