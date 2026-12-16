@@ -52,3 +52,4 @@ def test_model_meets_minimum_performance_threshold(trained_model):
     predictions = model.predict(fake_sample_x)
     accuracy = accuracy_score(fake_sample_y, predictions)
     assert accuracy >= 0.33
+

@@ -1,3 +1,4 @@
+import sys
 import yaml
 from preprocess_data import handle_missing_values, encode_categorical_values, scale_features
 from load_data import load_all_data, file_path_names, check_df_info
@@ -90,3 +91,11 @@ with mlflow.start_run():
 
 print("Test set class distribution:")
 print(y.value_counts())
+
+MIN_ACCURACY = 0.50
+
+if accuracy < MIN_ACCURACY:
+    print(f'Model accuracy {accuracy} is below threshold {MIN_ACCURACY}')
+    sys.exit(1)
+else:
+    print(f'Model accuracy {accuracy} meets threshold {MIN_ACCURACY}')
