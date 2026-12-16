@@ -4,12 +4,17 @@ from load_data import load_data, check_df_info, load_all_data, file_path_names
 from sklearn.preprocessing import StandardScaler, OneHotEncoder 
 import pandas as pd
 
-numerical_columns = ['trestbps', 'chol', 'thalach', 'oldpeak']
-categorical_columns = ['fbs', 'exang', 'slope', 'ca', 'thal', 'restecg']
+categorical_columns = ['sex', 'cp', 'fbs', 'restecg', 'exang', 'slope', 'thal']
+numerical_columns = ['age', 'trestbps', 'chol', 'thalach', 'oldpeak', 'ca']
 
 def handle_missing_values(df):
+    if not isinstance(df, pd.DataFrame):
+        raise TypeError("Input must be a pandas DataFrame.")
     df = df.copy()  # Create a copy of the DataFrame to avoid modifying the original
     print("Handling missing values...")
+    numerical_columns = df.select_dtypes(include='number').columns
+    categorical_columns = df.select_dtypes(include='object').columns
+
     for num in numerical_columns:
         median_value = df[num].median()
         df[num] = df[num].fillna(median_value)
@@ -20,9 +25,14 @@ def handle_missing_values(df):
         print(f"Filled missing values in '{cat}' with mode: {mode_value}")
     return df
 
-def encode_categorical_values(x_train, x_test, categorical_columns):  
+def encode_categorical_values(x_train, x_test):
+    if not isinstance(x_train, pd.DataFrame):
+        raise TypeError("x_train must be a pandas DataFrame.")
+    if not isinstance(x_test, pd.DataFrame):
+        raise TypeError("x_test must be a pandas DataFrame.")
     x_train = x_train.copy()
     x_test = x_test.copy()
+    categorical_columns = x_train.select_dtypes(include='object').columns
     encoder = OneHotEncoder(sparse_output = False, handle_unknown = 'ignore')
     x_train_encoded = encoder.fit_transform(x_train[categorical_columns])
     x_test_encoded = encoder.transform(x_test[categorical_columns])

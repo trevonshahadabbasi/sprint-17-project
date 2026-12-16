@@ -42,16 +42,22 @@ categorical_columns = ['sex', 'cp', 'fbs', 'restecg', 'exang', 'slope', 'thal']
 numerical_columns = ['age', 'trestbps', 'chol', 'thalach', 'oldpeak', 'ca']
 
 x_train_scaled_df, x_test_scaled_df = scale_features(x_train, x_test, numerical_columns)
-x_train_encoded_df, x_test_encoded_df = encode_categorical_values(x_train, x_test, categorical_columns)
+x_train_encoded_df, x_test_encoded_df = encode_categorical_values(x_train, x_test)
 
 # concatenate the encoded columns with the remaining features
 x_train_combined_df = pd.concat([x_train_scaled_df, x_train_encoded_df], axis=1)
 x_test_combined_df = pd.concat([x_test_scaled_df, x_test_encoded_df], axis=1)
 
-# training the model
 params = config['model']['params']
-model = LogisticRegression(**params)
-model.fit(x_train_combined_df, y_train)
+
+# function definition
+def train_model(params, x_train_combined_df, y_train):
+    model = LogisticRegression(**params)
+    model.fit(x_train_combined_df, y_train)
+    return model
+
+# training the model
+model = train_model(params, x_train_combined_df, y_train)
 
 # predicting on the test set
 y_pred = model.predict(x_test_combined_df)

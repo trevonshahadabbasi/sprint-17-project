@@ -76,6 +76,12 @@ def load_all_data(file_paths):
         dataframes.append(df)
     dataframes.append(new_data_df)  # Append the new data DataFrame
     combined_df = pd.concat(dataframes, ignore_index=True)
+
+    # converting categorical column dtypes to str
+    print("Converting categorical column's dtypes to str")
+    categorical_columns = ['sex', 'cp', 'restecg', 'exang', 'slope', 'thal', 'fbs']
+    combined_df[categorical_columns] = combined_df[categorical_columns].astype(str)
+    
     return combined_df
 
 if __name__ == "__main__":    
