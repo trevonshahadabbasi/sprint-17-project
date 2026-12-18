@@ -5,4 +5,4 @@ pycache/
 .ipynb_checkpoints/
 mlruns/
 mlflow.db
-dvc-storage
+dvc-storage/
