@@ -1,8 +1,14 @@
 import pandas as pd
 import numpy as np
+import yaml
+
+# using config instead of hardcoding file paths
+with open("configs/train_config.yaml", "r") as f:
+    config = yaml.safe_load(f)
+
 
 # new.data
-with open('data/heart+disease/new.data') as f:
+with open(config['paths']['new_data']) as f:
     tokens = f.read().split()
 
 chunk_size = 90
@@ -45,10 +51,7 @@ column_names = ['age',
 new_data_df = pd.DataFrame(parsed_records, columns=column_names)
 new_data_df = new_data_df.apply(pd.to_numeric, errors='coerce')  # Convert all columns to numeric, coercing errors to NaN
 
-file_path_names = ["data/heart+disease/processed.cleveland.data", 
-                       "data/heart+disease/processed.hungarian.data", 
-                       "data/heart+disease/processed.switzerland.data", 
-                       "data/heart+disease/processed.va.data"]
+file_path_names = config['paths']['processed_data']
 
 def load_data(file_path):
     print(f"Loading data from {file_path}...")
@@ -76,6 +79,11 @@ def load_all_data(file_paths):
         dataframes.append(df)
     dataframes.append(new_data_df)  # Append the new data DataFrame
     combined_df = pd.concat(dataframes, ignore_index=True)
+
+    # checking number of rows before duplication and after and dropping duplicates
+    print(f"NUMBER OF ROWS BEFORE DROP_DUPLICATES(): {combined_df.shape[0]}")
+    combined_df = combined_df.drop_duplicates()
+    print(f"NUMBER OF ROWS AFTER DROP_DUPLICATES(): {combined_df.shape[0]}")
 
     # converting categorical column dtypes to str
     print("Converting categorical column's dtypes to str")

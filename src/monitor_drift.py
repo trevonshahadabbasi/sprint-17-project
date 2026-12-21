@@ -2,8 +2,12 @@ from train import load_and_prepare_data
 from evidently import Report
 from evidently.presets import DataDriftPreset
 import sys
+import yaml
 
-drift_threshold = 0.3
+with open("configs/train_config.yaml", "r") as f:
+    config = yaml.safe_load(f)
+
+drift_threshold = config['thresholds']['drift']
 
 x_train_combined_df, x_test_combined_df, y_train, y_test, config = load_and_prepare_data()
 

@@ -6,10 +6,10 @@ from sklearn.model_selection import train_test_split
 import pandas as pd
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, recall_score, precision_score
 import mlflow
 import mlflow.sklearn
 from sklearn.preprocessing import StandardScaler
+from evaluate_model import evaluate_model
 
 def combine_dataframes(x_train_scaled_df, x_train_encoded_df, x_test_scaled_df, x_test_encoded_df):
     # concatenate the encoded columns with the remaining features
@@ -22,21 +22,6 @@ def train_model(params, x_train_combined_df, y_train):
     model = LogisticRegression(**params)
     model.fit(x_train_combined_df, y_train)
     return model
-
-def evaluate_model(model, x_test_combined_df, y_test):
-
-    # predicting on the test set
-    y_pred = model.predict(x_test_combined_df)
-
-    # evaluating the model
-    accuracy = accuracy_score(y_test, y_pred)
-    print(f"Accuracy: {accuracy}")
-    precision = precision_score(y_test, y_pred, average = 'weighted')
-    print(f"Precision: {precision}")
-    recall = recall_score(y_test, y_pred, average = 'weighted')
-    print(f"Recall: {recall}")
-
-    return accuracy, precision, recall
 
 def mlflow_pipeline(accuracy, precision, recall, model, config, params):
     with open("data/heart+disease.dvc", "r") as f:
@@ -70,11 +55,6 @@ def load_and_prepare_data():
     print("\nDataFrame Info Before Handling Missing Values:")
     check_df_info(df)
 
-    # handling missing values and checking info
-    df = handle_missing_values(df)
-    print("\nDataFrame Info After Handling Missing Values:")
-    check_df_info(df)
-
     # organizing dataframe into features and target
     x = df.drop(columns=['target'])
     y = df['target']
@@ -84,6 +64,11 @@ def load_and_prepare_data():
                                                         y,
                                                         test_size=config['data']['test_size'],
                                                         random_state=config['data']['random_state'])
+
+    # handling missing values and checking info
+    x_train, x_test = handle_missing_values(x_train, x_test)
+
+
 
     # encoding categorical values
     categorical_columns = ['sex', 'cp', 'fbs', 'restecg', 'exang', 'slope', 'thal']
@@ -111,13 +96,13 @@ def train_pipeline():
     accuracy, precision, recall = evaluate_model(model, x_test_combined_df, y_test)
     mlflow_pipeline(accuracy, precision, recall, model, config, params)
 
-    check_accuracy_threshold(accuracy)
+    check_accuracy_threshold(accuracy, config)
     
     return 0
 
-def check_accuracy_threshold(accuracy):
+def check_accuracy_threshold(accuracy, config):
     
-    MIN_ACCURACY = 0.50
+    MIN_ACCURACY = config['thresholds']['performance']
 
     if accuracy < MIN_ACCURACY:
         print(f'Model accuracy {accuracy} is below threshold {MIN_ACCURACY}')

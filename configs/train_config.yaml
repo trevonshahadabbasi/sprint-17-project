@@ -7,3 +7,13 @@ model:
         max_iter: 1000
         C: 10.0
         solver: lbfgs
+paths:
+    new_data: "data/heart+disease/new.data"
+    processed_data:
+        - "data/heart+disease/processed.cleveland.data"
+        - "data/heart+disease/processed.hungarian.data"
+        - "data/heart+disease/processed.switzerland.data"
+        - "data/heart+disease/processed.va.data"
+thresholds:
+    drift: 0.3
+    performance: 0.50

@@ -7,23 +7,31 @@ import pandas as pd
 categorical_columns = ['sex', 'cp', 'fbs', 'restecg', 'exang', 'slope', 'thal']
 numerical_columns = ['age', 'trestbps', 'chol', 'thalach', 'oldpeak', 'ca']
 
-def handle_missing_values(df):
-    if not isinstance(df, pd.DataFrame):
+def handle_missing_values(df_train, df_test):
+    if not isinstance(df_train, pd.DataFrame):
         raise TypeError("Input must be a pandas DataFrame.")
-    df = df.copy()  # Create a copy of the DataFrame to avoid modifying the original
+    if not isinstance(df_test, pd.DataFrame):
+        raise TypeError("Input must be a pandas DataFrame.")
+        
+    df_train = df_train.copy()  # Create a copy of the DataFrame to avoid modifying the original
+    df_test = df_test.copy()
     print("Handling missing values...")
-    numerical_columns = df.select_dtypes(include='number').columns
-    categorical_columns = df.select_dtypes(include='object').columns
+    numerical_columns = df_train.select_dtypes(include='number').columns
+    categorical_columns = df_train.select_dtypes(include='object').columns
 
     for num in numerical_columns:
-        median_value = df[num].median()
-        df[num] = df[num].fillna(median_value)
+        median_value = df_train[num].median()
+        df_train[num] = df_train[num].fillna(median_value)
+        df_test[num] = df_test[num].fillna(median_value)
         print(f"Filled missing values in '{num}' with median: {median_value}")
+    
     for cat in categorical_columns:
-        mode_value = df[cat].mode()[0]
-        df[cat] = df[cat].fillna(mode_value)
+        mode_value = df_train[cat].mode()[0]
+        df_train[cat] = df_train[cat].fillna(mode_value)
+        df_test[cat] = df_test[cat].fillna(mode_value)
         print(f"Filled missing values in '{cat}' with mode: {mode_value}")
-    return df
+    
+    return df_train, df_test
 
 def encode_categorical_values(x_train, x_test):
     if not isinstance(x_train, pd.DataFrame):
