@@ -6,3 +6,4 @@ pycache/
 mlruns/
 mlflow.db
 dvc-storage/
+.dvc/config.local
