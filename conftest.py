@@ -18,8 +18,7 @@ def processed_data():
 
     df = load_all_data(file_path_names)
 
-    # handling missing values and checking info
-    df = handle_missing_values(df)
+   
     # organizing dataframe into features and target
     x = df.drop(columns=['target'])
     y = df['target']
@@ -29,6 +28,9 @@ def processed_data():
                                                     y,
                                                     test_size=config['data']['test_size'],
                                                     random_state=config['data']['random_state'])
+
+    # handling missing values and checking info
+    x_train, x_test = handle_missing_values(x_train, x_test)
 
     # encoding categorical values
     numerical_columns = ['age', 'trestbps', 'chol', 'thalach', 'oldpeak', 'ca']

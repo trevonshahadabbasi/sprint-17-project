@@ -7,12 +7,23 @@ def test_handle_missing_values():
         'age': [10, 20, None, 40, 50],
         'color': ['red', None, 'blue', 'green', 'green'],
     }
-    df = pd.DataFrame(data)
-    processed_df = handle_missing_values(df)
-    assert processed_df['age'].isnull().sum() == 0, "Missing values in 'age' column were not handled correctly."
-    assert processed_df['color'].isnull().sum() == 0, "Missing values in 'color' column were not handled correctly."
-    assert processed_df['age'].iloc[2] == 30, "Median value for 'age' was not filled correctly."
-    assert processed_df['color'].iloc[1] == 'green', "Mode value for 'color' was not filled correctly."
+    df_train = pd.DataFrame(data)
+    data2 = {
+        'age': [5, 10, None, 15, 20],
+        'color': ['blue', None, 'blue', 'green', 'red']
+    }
+    df_test = pd.DataFrame(data2)
+
+    x_train_processed, x_test_processed = handle_missing_values(df_train, df_test)
+    assert x_train_processed['age'].isnull().sum() == 0, "Missing values in 'age' column were not handled correctly."
+    assert x_train_processed['color'].isnull().sum() == 0, "Missing values in 'color' column were not handled correctly."
+    assert x_train_processed['age'].iloc[2] == 30, "Median value for 'age' was not filled correctly."
+    assert x_train_processed['color'].iloc[1] == 'green', "Mode value for 'color' was not filled correctly."
+
+    assert x_test_processed['age'].isnull().sum() == 0
+    assert x_test_processed['color'].isnull().sum() == 0
+    assert x_test_processed['age'].iloc[2] == 30
+    assert x_test_processed['color'].iloc[1] == 'green'
 
 def test_encode_categorical_values():
     train_df = pd.DataFrame({
@@ -28,13 +39,21 @@ def test_encode_categorical_values():
 
 def test_handle_missing_values_does_not_modify_original_dataframe():
     data = {
-        'age': [10, 20, None, 40, 50],
-        'color': ['red', None, 'blue', 'green', 'green'],
+         'age': [10, 20, None, 40, 50],
+         'color': ['red', None, 'blue', 'green', 'green'],
+     }
+    df_train = pd.DataFrame(data)
+    data2 = {
+         'age': [5, 10, None, 15, 20],
+         'color': ['blue', None, 'blue', 'green', 'red']
     }
-    df = pd.DataFrame(data)
-    original_df_copy = df.copy()
-    _ = handle_missing_values(df)
-    pd.testing.assert_frame_equal(df, original_df_copy)
+    df_test = pd.DataFrame(data2)
+    original_df_train_copy = df_train.copy()
+    original_df_test_copy = df_test.copy()
+    _ = handle_missing_values(df_train, df_test)
+    pd.testing.assert_frame_equal(df_train, original_df_train_copy)
+    pd.testing.assert_frame_equal(df_test, original_df_test_copy)
+
 
 def test_encode_categorical_values_does_not_modify_original_dataframes():
     train_df = pd.DataFrame({
@@ -73,7 +92,7 @@ def test_processed_dataframe_has_expected_columns(processed_data):
                         'cp_3.0', 'cp_4.0', 'fbs_0.0', 'fbs_1.0', 'restecg_0.0', 
                         'restecg_1.0', 'restecg_2.0', 'exang_0.0', 'exang_1.0', 
                         'slope_0.0', 'slope_1.0', 'slope_2.0', 'slope_3.0', 
-                        'thal_1.0', 'thal_3.0', 'thal_5.0', 'thal_6.0', 'thal_7.0']
+                        'thal_1.0', 'thal_2.0', 'thal_3.0', 'thal_5.0', 'thal_6.0', 'thal_7.0']
     # debugging
     print(type(y_train.unique()))
     assert list(x_train_combined_df.columns) == expected_columns
@@ -98,7 +117,7 @@ def test_scaled_numeric_features_fall_within_sane_range(processed_data):
     assert x_train_combined_df['oldpeak'].min() > -4
     assert x_train_combined_df['oldpeak'].max() < 5.5
     assert x_train_combined_df['ca'].min() > - 0.5
-    assert x_train_combined_df['ca'].max() < 5.5
+    assert x_train_combined_df['ca'].max() < 6.5
     assert x_test_combined_df['age'].min() > -3.5
     assert x_test_combined_df['age'].max() < 3
     assert x_test_combined_df['trestbps'].min() > -8
@@ -110,4 +129,4 @@ def test_scaled_numeric_features_fall_within_sane_range(processed_data):
     assert x_test_combined_df['oldpeak'].min() > -4
     assert x_test_combined_df['oldpeak'].max() < 5.5
     assert x_test_combined_df['ca'].min() > - 0.5
-    assert x_test_combined_df['ca'].max() < 5.5
+    assert x_test_combined_df['ca'].max() < 6.5
